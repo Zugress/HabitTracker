@@ -15,14 +15,14 @@ namespace HabitTracker
 
         public int AddHabit(string name, string description = "")
         {
-            var habit = new Habit(name, description);
+            var habit = new Habit(nextHabitId, name, description);
             habits.Add(habit);
             return nextHabitId++;
         }
 
         public void RemoveHabit(int habitId)
         {
-            habits.RemoveAll(h => habits.IndexOf(h) + 1 == habitId);
+            habits.RemoveAll(h => h.Id == habitId);
             records.RemoveAll(r => r.HabitId == habitId);
         }
 
@@ -49,8 +49,7 @@ namespace HabitTracker
 
         public Habit GetHabit(int habitId)
         {
-            int index = habitId - 1;
-            return (index >= 0 && index < habits.Count) ? habits[index] : null;
+            return habits.FirstOrDefault(h => h.Id == habitId);
         }
 
         public double GetCompletionRate(int habitId, DateTime startDate, DateTime endDate)
@@ -63,6 +62,15 @@ namespace HabitTracker
 
             int completed = habitRecords.Count(r => r.IsCompleted);
             return (double)completed / habitRecords.Count * 100;
+        }
+        public List<Habit> GetHabitsForDate(DateTime date)
+        {
+            var completedHabitIds = records
+                .Where(r => r.Date == date.Date && r.IsCompleted)
+                .Select(r => r.HabitId)
+                .ToList();
+
+            return habits.Where(h => completedHabitIds.Contains(h.Id)).ToList();
         }
     }
 }
