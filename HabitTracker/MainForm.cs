@@ -45,6 +45,23 @@ namespace HabitTracker
                 BackColor = Color.LightGray
             };
 
+            var statusPanel = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 30,
+                BackColor = Color.LightGray,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            var lblStatus = new Label
+            {
+                Text = "Готово",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = new Font("Arial", 9),
+                Padding = new Padding(10, 0, 0, 0)
+            };
+
             var btnPrevMonth = new Button
             {
                 Text = "<",
@@ -73,6 +90,17 @@ namespace HabitTracker
                 Size = new Size(80, 30),
                 Location = new Point(350, 15)
             };
+
+            var btnStats = new Button
+            {
+                Text = "Статистика",
+                Size = new Size(80, 30),
+                Location = new Point(440, 15)
+            };
+
+            btnStats.Click += BtnStats_Click;
+            controlPanel.Controls.Add(btnStats);
+            statusPanel.Controls.Add(lblStatus);
 
             btnPrevMonth.Click += (s, e) => { currentDate = currentDate.AddMonths(-1); UpdateCalendar(); };
             btnNextMonth.Click += (s, e) => { currentDate = currentDate.AddMonths(1); UpdateCalendar(); };
@@ -133,6 +161,7 @@ namespace HabitTracker
             this.Controls.Add(calendarPanel);
             this.Controls.Add(habitsPanel);
             this.Controls.Add(controlPanel);
+            this.Controls.Add(statusPanel);
         }
 
         private void UpdateCalendar()
@@ -229,6 +258,7 @@ namespace HabitTracker
                         {
                             UpdateCalendar();
                             UpdateHabitsList();
+                            UpdateStatus();
                         }
                     };
 
@@ -236,6 +266,7 @@ namespace HabitTracker
                     dayPanel.Controls.Add(habitsList);
                     dayPanel.Controls.Add(btnMark);
                     calendarPanel.Controls.Add(dayPanel);
+
 
                     currentDay++;
                 }
@@ -301,6 +332,7 @@ namespace HabitTracker
                         tracker.RemoveHabit(habit.Id);
                         UpdateCalendar();
                         UpdateHabitsList();
+                        UpdateStatus();
                     }
                 };
 
@@ -341,23 +373,40 @@ namespace HabitTracker
 
                 UpdateCalendar();
                 UpdateHabitsList();
+                UpdateStatus();
             }
         }
-
-        private void UpdateStatsLabel(Label lblStats)
+        private void BtnStats_Click(object sender, EventArgs e)
         {
-            int totalHabits = tracker.Habits.Count();
-            int totalCompleted = tracker.Records.Count(r => r.IsCompleted);
-            int streak = 0;
+            var statsForm = new StatisticsForm(tracker);
+            statsForm.ShowDialog();
+        }
 
-            DateTime checkDate = DateTime.Now.Date;
-            while (tracker.Records.Any(r => r.Date == checkDate && r.IsCompleted))
+        private void UpdateStatus()
+        {
+            foreach (Control control in this.Controls)
             {
-                streak++;
-                checkDate = checkDate.AddDays(-1);
-            }
+                if (control is Panel panel && panel.Dock == DockStyle.Bottom && panel.Height == 30)
+                {
+                    foreach (Control c in panel.Controls)
+                    {
+                        if (c is Label lbl)
+                        {
+                            int totalHabits = tracker.Habits.Count();
+                            if (totalHabits == 0)
+                            {
+                                lbl.Text = "Добавьте первую привычку";
+                                return;
+                            }
 
-            lblStats.Text = $"Привычек: {totalHabits} | Выполнено: {totalCompleted} | Серия: {streak} дн.";
+                            int completedToday = tracker.Habits.Count(h => tracker.IsHabitCompleted(h.Id, DateTime.Now));
+                            lbl.Text = $"Сегодня выполнено: {completedToday} из {totalHabits} привычек";
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
         }
     }
 }

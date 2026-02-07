@@ -22,7 +22,7 @@ namespace HabitTracker
         private void SetupForm()
         {
             this.Text = $"Отметить привычки - {selectedDate:dd.MM.yyyy}";
-            this.Size = new Size(400, 500);
+            this.Size = new Size(400, 530);
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
